@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Background Music</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --text: #e6edf3; --muted: #8b949e;
+    --line: #2a313b; --accent: #c9a96e; --good: #3fb950; --warn: #d29922; --bad: #f85149;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    user-select: none;
+  }
+  .card { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 28px; }
+  .status { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.good { background: var(--good); box-shadow: 0 0 10px var(--good); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .progress { margin: 22px 0 6px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: var(--accent); }
+  .times { display: flex; justify-content: space-between; color: var(--muted);
+    font-variant-numeric: tabular-nums; font-size: 13px; }
+  .ctl { margin-top: 22px; }
+  .ctl label { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+  .ctl output { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  button.link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px;
+    cursor: pointer; padding: 0; margin-top: 22px; text-decoration: underline; }
+  .details { display: none; margin-top: 12px; display: none; grid-template-columns: 1fr auto; gap: 4px 16px;
+    font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .details span:nth-child(even) { color: var(--text); text-align: right; }
+  body.show-details .details { display: grid; }
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.6); cursor: pointer; }
+  .overlay div { background: var(--accent); color: #111; font-size: 20px; font-weight: 700;
+    padding: 18px 32px; border-radius: 12px; }
+  body.needs-start .overlay { display: flex; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="status"><span id="dot" class="dot"></span><span id="state">Loading…</span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+
+    <div class="ctl">
+      <label for="vol">Volume <output id="vol-v"></output></label>
+      <input id="vol" type="range" min="0" max="1" step="0.01">
+    </div>
+
+    <div class="ctl">
+      <label for="off">Speaker delay trim (this PC only) <output id="off-v"></output></label>
+      <input id="off" type="range" min="-150" max="150" step="1">
+      <div class="hint">Leave at 0 unless this PC's speakers sound early or late. Higher = play later.</div>
+    </div>
+
+    <button class="link" id="toggle-details">Sync details</button>
+    <div class="details">
+      <span>Sync error (now)</span><span id="s-err">—</span>
+      <span>Network round trip</span><span id="s-rtt">—</span>
+      <span>Audio output latency (compensated)</span><span id="s-lat">—</span>
+      <span>Speed correction</span><span id="s-rate">—</span>
+      <span>Re-syncs</span><span id="s-resync">0</span>
+    </div>
+  </div>
+
+  <div class="overlay"><div>Click to start music</div></div>
+  <script src="player.js"></script>
+</body>
+</html>
